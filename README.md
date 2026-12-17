@@ -21,7 +21,11 @@ bash install.sh
 
 Também é possível clonar o repositório ou extrair o ZIP e executar `bash install.sh`: nesse caso o script utiliza os pacotes locais. É necessário acesso a sudo e internet para os repositórios e o AnyDesk.
 
-Logs: `~/.local/state/grsa-dmeal/`. Configure as senhas remotamente pelo procedimento interno, fora deste repositório.
+Logs: `~/.local/state/grsa-dmeal/`.
+
+### Alterar a senha da conta local suporte
+
+Após a primeira autenticação sudo, o instalador oferece a troca da senha da conta local `suporte` por meio de `sudo passwd suporte`. Confirme a alteração e informe a nova credencial duas vezes no terminal. A digitação não aparece e fica fora do log. A rotina verifica se a conta existe localmente e interrompe se a alteração solicitada falhar. Se a senha já estiver atualizada, responda não. A senha do AnyDesk deve ser configurada pelo procedimento interno, fora deste repositório.
 
 ## Homologação
 
