@@ -119,21 +119,52 @@ say "Perfil: $DEVICE ($ARCH) | SO: $OS_ID | dMeal: $VERSION"
 say "Este instalador modifica pacotes do sistema; não configura senhas de acesso remoto automaticamente."
 ask "Iniciar a instalação?" || exit 0
 sudo -v || fail "Não foi possível obter autorização sudo."
-# Alteração da senha da conta local de suporte. Nunca use senha em argumentos ou logs.
-if ask "Alterar agora a senha da conta local suporte?"; then
-  grep -q '^suporte:' /etc/passwd || fail "Conta local suporte não encontrada; nenhuma senha foi alterada."
-  [[ -t 0 && -r /dev/tty && -w /dev/tty ]] || fail "A troca de senha requer um terminal interativo."
-  say "Informe a nova senha de suporte e confirme-a quando solicitado. A digitação fica oculta."
-  if sudo passwd suporte </dev/tty >/dev/tty 2>&1; then
+# Gerenciamento da conta local de suporte. Nunca use senha em argumentos ou logs.
+if grep -q '^suporte:' /etc/passwd; then
+  if ask "Alterar agora a senha da conta local suporte?"; then
+    [[ -t 0 && -r /dev/tty && -w /dev/tty ]] || fail "A troca de senha requer um terminal interativo."
+    say "Informe a nova senha de suporte e confirme-a quando solicitado. A digitação fica oculta."
+    sudo passwd suporte </dev/tty >/dev/tty 2>&1 || fail "Não foi possível atualizar a senha da conta suporte."
     ok "Senha da conta local suporte atualizada."
   else
-    fail "Não foi possível atualizar a senha da conta suporte."
+    say "Troca de senha ignorada; mantenha a credencial vigente."
   fi
-  if [[ "$(id -un)" == suporte ]]; then
-    say "Nas próximas solicitações de sudo, utilize a nova senha da conta suporte."
+  if ! id -nG suporte | tr ' ' '\n' | grep -qx sudo; then
+    if ask "A conta suporte não pertence ao grupo sudo. Conceder privilégios administrativos?"; then
+      grep -q '^sudo:' /etc/group || fail "Grupo sudo local não encontrado; verifique a política administrativa da distribuição."
+      run sudo usermod -aG sudo suporte || fail "Não foi possível conceder privilégios à conta suporte."
+      id -nG suporte | tr ' ' '\n' | grep -qx sudo || fail "Grupo sudo não confirmado para suporte."
+      run sudo -l -U suporte || fail "A política sudoers não autoriza suporte; verifique a configuração da distribuição."
+      ok "Conta suporte incluída no grupo sudo."
+    else
+      say "Permissões administrativas da conta existente não foram alteradas."
+    fi
   fi
 else
-  say "Troca de senha ignorada; mantenha a credencial vigente."
+  # Não criar conta local que conflite com uma identidade de AD/LDAP.
+  if getent passwd suporte >/dev/null; then
+    fail "Identidade suporte encontrada fora das contas locais. Nenhuma conta foi criada."
+  fi
+  if ask "Conta suporte inexistente. Criar conta local com privilégios administrativos via sudo?"; then
+    [[ -t 0 && -r /dev/tty && -w /dev/tty ]] || fail "A criação da conta requer um terminal interativo."
+    grep -q '^sudo:' /etc/group || fail "Grupo sudo local não encontrado; verifique a política administrativa da distribuição."
+    say "Criando a conta local suporte com diretório pessoal e Bash."
+    run sudo useradd -m -s /bin/bash suporte || fail "Não foi possível criar a conta suporte."
+    say "Defina a senha de suporte e confirme-a. A digitação fica oculta."
+    if ! sudo passwd suporte </dev/tty >/dev/tty 2>&1; then
+      fail "Não foi possível definir a senha. A conta foi criada, mas não recebeu permissões administrativas."
+    fi
+    run sudo usermod -aG sudo suporte || fail "Conta criada, mas não foi possível conceder privilégios de sudo."
+    id -nG suporte | tr ' ' '\n' | grep -qx sudo || fail "Grupo sudo não confirmado para suporte."
+    run sudo -l -U suporte || fail "A política sudoers não autoriza suporte; verifique a configuração da distribuição."
+    ok "Conta local suporte criada e incluída no grupo sudo."
+    say "O usuário deve abrir uma nova sessão para obter as permissões do grupo."
+  else
+    say "Criação de conta administrativa ignorada."
+  fi
+fi
+if [[ "$(id -un)" == suporte ]]; then
+  say "Nas próximas solicitações de sudo, utilize a senha vigente da conta suporte."
 fi
 WORK="$(mktemp -d)" || fail "Falha ao criar pasta temporária."
 trap 'rm -rf -- "$WORK"' EXIT
