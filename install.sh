@@ -119,6 +119,22 @@ say "Perfil: $DEVICE ($ARCH) | SO: $OS_ID | dMeal: $VERSION"
 say "Este instalador modifica pacotes do sistema; não configura senhas de acesso remoto automaticamente."
 ask "Iniciar a instalação?" || exit 0
 sudo -v || fail "Não foi possível obter autorização sudo."
+# Alteração da senha da conta local de suporte. Nunca use senha em argumentos ou logs.
+if ask "Alterar agora a senha da conta local suporte?"; then
+  grep -q '^suporte:' /etc/passwd || fail "Conta local suporte não encontrada; nenhuma senha foi alterada."
+  [[ -t 0 && -r /dev/tty && -w /dev/tty ]] || fail "A troca de senha requer um terminal interativo."
+  say "Informe a nova senha de suporte e confirme-a quando solicitado. A digitação fica oculta."
+  if sudo passwd suporte </dev/tty >/dev/tty 2>&1; then
+    ok "Senha da conta local suporte atualizada."
+  else
+    fail "Não foi possível atualizar a senha da conta suporte."
+  fi
+  if [[ "$(id -un)" == suporte ]]; then
+    say "Nas próximas solicitações de sudo, utilize a nova senha da conta suporte."
+  fi
+else
+  say "Troca de senha ignorada; mantenha a credencial vigente."
+fi
 WORK="$(mktemp -d)" || fail "Falha ao criar pasta temporária."
 trap 'rm -rf -- "$WORK"' EXIT
 run sudo apt update || fail "APT update falhou. Verifique rede/repositórios."
