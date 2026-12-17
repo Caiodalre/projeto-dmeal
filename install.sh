@@ -3,7 +3,7 @@
 set -u -o pipefail
 VERSION=0.1.11
 ANYDESK_VERSION=8.0.4
-REPO="Caiodalre/GRSA-dMeal-Installer"
+REPO="Caiodalre/projeto-dmeal"
 BASE_URL="${DMEAL_BASE_URL:-https://raw.githubusercontent.com/$REPO/main}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 MODE="${1:-}"
