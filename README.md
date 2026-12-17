@@ -23,9 +23,15 @@ Também é possível clonar o repositório ou extrair o ZIP e executar `bash ins
 
 Logs: `~/.local/state/grsa-dmeal/`.
 
-### Alterar a senha da conta local suporte
+### Configurar a conta local suporte
 
-Após a primeira autenticação sudo, o instalador oferece a troca da senha da conta local `suporte` por meio de `sudo passwd suporte`. Confirme a alteração e informe a nova credencial duas vezes no terminal. A digitação não aparece e fica fora do log. A rotina verifica se a conta existe localmente e interrompe se a alteração solicitada falhar. Se a senha já estiver atualizada, responda não. A senha do AnyDesk deve ser configurada pelo procedimento interno, fora deste repositório.
+Após a primeira autenticação sudo, o instalador verifica se a conta local `suporte` existe.
+
+- Se não existir, oferece criar uma conta Linux com diretório pessoal e Bash (`sudo useradd -m -s /bin/bash suporte`), definir a senha (`sudo passwd suporte`) e adicionar ao grupo administrativo (`sudo usermod -aG sudo suporte`). A inclusão ocorre somente após a senha ser definida, e o script verifica a associação e consulta a política sudoers.
+- Se existir, oferece atualizar a senha. Caso a conta não integre o grupo sudo, oferece conceder privilégios administrativos mediante confirmação separada.
+- Se o nome estiver em um serviço de identidades externo (AD/LDAP), não cria conta local conflitante. Sem grupo sudo local, interrompe a concessão de privilégios.
+
+Informe e confirme a nova credencial no terminal; a digitação permanece oculta e fora do log. Não há configuração de sudo sem senha. Para usar novas permissões de grupo, abra uma nova sessão. A senha do AnyDesk deve ser configurada pelo procedimento interno, fora deste repositório.
 
 ## Homologação
 
