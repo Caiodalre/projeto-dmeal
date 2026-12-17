@@ -14,7 +14,7 @@ Instalador Bash do dMeal 0.1.11 para dispositivos Debian/Ubuntu com APT. Selecio
 Após o repositório e os arquivos estarem disponíveis, baixe o script, inspecione seu conteúdo e execute como usuário normal:
 
 ```bash
-wget https://raw.githubusercontent.com/Caiodalre/GRSA-dMeal-Installer/main/install.sh -O install.sh
+wget https://raw.githubusercontent.com/Caiodalre/projeto-dmeal/main/install.sh -O install.sh
 bash install.sh --check
 bash install.sh
 ```
