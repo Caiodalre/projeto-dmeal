@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GRSA dMeal Universal Installer v1.1 - homologação
+# GRSA dMeal Universal Installer v1.1.1 - homologação
 set -u -o pipefail
 VERSION=0.1.11
 ANYDESK_VERSION=8.1.1
@@ -181,12 +181,20 @@ check_anydesk(){
 command -v sudo >/dev/null && command -v wget >/dev/null || fail "sudo e wget são necessários."
 OS_ID="$(. /etc/os-release; printf '%s' "${ID:-unknown}")"
 case "$OS_ID" in ubuntu|debian|raspbian) ;; *) fail "Distribuição não homologada: $OS_ID";; esac
-printf '\n=== GRSA - DMEAL UNIVERSAL INSTALLER v1.1 ===\n'
+printf '\n=== GRSA - DMEAL UNIVERSAL INSTALLER v1.1.1 ===\n'
 say "Perfil: $DEVICE ($ARCH) | SO: $OS_ID | dMeal: $VERSION"
 say "Host: $(hostname) | SO: $(. /etc/os-release; printf '%s' "${PRETTY_NAME:-unknown}") | kernel: $(uname -r)"
 say "Este instalador modifica pacotes do sistema; não configura senhas de acesso remoto automaticamente."
 ask "Iniciar a instalação?" || exit 0
-sudo -v || fail "Não foi possível obter autorização sudo."
+# Valide a execução real: sudo -v pode solicitar senha mesmo quando NOPASSWD
+# permite executar comandos administrativos.
+if sudo -n true 2>/dev/null; then
+  ok "Autorização sudo disponível sem nova solicitação de senha."
+else
+  say "Autenticação administrativa necessária."
+  sudo true || fail "Não foi possível obter autorização sudo."
+  ok "Autorização sudo confirmada."
+fi
 STEP=01_CONTA_SUPORTE
 say "Configurando conta local suporte."
 # Gerenciamento da conta local de suporte. Nunca use senha em argumentos ou logs.
